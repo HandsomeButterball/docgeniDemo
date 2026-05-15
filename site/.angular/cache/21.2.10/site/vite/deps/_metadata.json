@@ -1,0 +1,85 @@
+{
+  "hash": "ab479281",
+  "configHash": "3a73ceca",
+  "lockfileHash": "c0a5a3ae",
+  "browserHash": "7176aa11",
+  "optimized": {
+    "@angular/common": {
+      "src": "../../../../../../../../node_modules/@angular/common/fesm2022/common.mjs",
+      "file": "@angular_common.js",
+      "fileHash": "908d9006",
+      "needsInterop": false
+    },
+    "@angular/core": {
+      "src": "../../../../../../../../node_modules/@angular/core/fesm2022/core.mjs",
+      "file": "@angular_core.js",
+      "fileHash": "80f84cd6",
+      "needsInterop": false
+    },
+    "@angular/platform-browser": {
+      "src": "../../../../../../../../node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs",
+      "file": "@angular_platform-browser.js",
+      "fileHash": "f464aa9d",
+      "needsInterop": false
+    },
+    "@angular/platform-browser/animations": {
+      "src": "../../../../../../../../node_modules/@angular/platform-browser/fesm2022/animations.mjs",
+      "file": "@angular_platform-browser_animations.js",
+      "fileHash": "2fdcdbaa",
+      "needsInterop": false
+    },
+    "@angular/router": {
+      "src": "../../../../../../../../node_modules/@angular/router/fesm2022/router.mjs",
+      "file": "@angular_router.js",
+      "fileHash": "e03318f2",
+      "needsInterop": false
+    },
+    "@docgeni/template": {
+      "src": "../../../../../../../../node_modules/@docgeni/template/fesm2022/docgeni-template.mjs",
+      "file": "@docgeni_template.js",
+      "fileHash": "30119a4e",
+      "needsInterop": false
+    },
+    "zone.js": {
+      "src": "../../../../../../../../node_modules/zone.js/fesm2015/zone.js",
+      "file": "zone__js.js",
+      "fileHash": "4c920489",
+      "needsInterop": true
+    },
+    "@angular/common/http": {
+      "src": "../../../../../../../../node_modules/@angular/common/fesm2022/http.mjs",
+      "file": "@angular_common_http.js",
+      "fileHash": "2543eec5",
+      "needsInterop": false
+    }
+  },
+  "chunks": {
+    "npm-KY6GV3FK": {
+      "file": "npm-KY6GV3FK.js"
+    },
+    "chunk-WUNZCLHZ": {
+      "file": "chunk-WUNZCLHZ.js"
+    },
+    "chunk-A74BI5AI": {
+      "file": "chunk-A74BI5AI.js"
+    },
+    "chunk-YUB23HQ4": {
+      "file": "chunk-YUB23HQ4.js"
+    },
+    "chunk-AOYP3D2N": {
+      "file": "chunk-AOYP3D2N.js"
+    },
+    "chunk-L3ZI2MO5": {
+      "file": "chunk-L3ZI2MO5.js"
+    },
+    "chunk-S4VHKTDF": {
+      "file": "chunk-S4VHKTDF.js"
+    },
+    "chunk-PYC4GTGU": {
+      "file": "chunk-PYC4GTGU.js"
+    },
+    "chunk-EIB7IA3J": {
+      "file": "chunk-EIB7IA3J.js"
+    }
+  }
+}

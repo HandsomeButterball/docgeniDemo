@@ -1,0 +1,322 @@
+{
+  "navs": [
+    {
+      "id": "user-manual",
+      "path": "user-manual",
+      "channelPath": "user-manual",
+      "title": "用户手册",
+      "items": [
+        {
+          "id": "overview",
+          "path": "overview",
+          "channelPath": "user-manual",
+          "title": "概览",
+          "order": 32768,
+          "toc": "content",
+          "headings": [],
+          "contentPath": "docs/zh-cn/user-manual/overview.html",
+          "originPath": "docs/zh-cn/user-manual/overview.md"
+        },
+        {
+          "id": "user-manual/getting-started",
+          "path": "user-manual/getting-started",
+          "channelPath": "user-manual",
+          "title": "快速入门",
+          "items": [
+            {
+              "id": "index",
+              "path": "getting-started",
+              "channelPath": "user-manual",
+              "title": "快速入门",
+              "order": 65535,
+              "toc": "content",
+              "headings": [
+                {
+                  "id": "%E6%A6%82%E8%A7%88",
+                  "name": "概览",
+                  "level": 4,
+                  "type": "h4"
+                },
+                {
+                  "id": "%E7%89%B9%E6%80%A7",
+                  "name": "特性",
+                  "level": 4,
+                  "type": "h4"
+                }
+              ],
+              "contentPath": "docs/zh-cn/user-manual/getting-started/index.html",
+              "originPath": "docs/zh-cn/user-manual/getting-started/index.md"
+            },
+            {
+              "id": "guide",
+              "path": "getting-started/guide",
+              "channelPath": "user-manual",
+              "title": "开始使用Nexus",
+              "order": 65536,
+              "toc": "content",
+              "headings": [
+                {
+                  "id": "%F0%9F%9B%A0%EF%B8%8F-%E5%87%86%E5%A4%87%E5%B7%A5%E4%BD%9C",
+                  "name": "🛠️ 准备工作",
+                  "level": 2,
+                  "type": "h2"
+                },
+                {
+                  "id": "%F0%9F%92%BB-%E5%AE%89%E8%A3%85%E4%B8%8E%E9%85%8D%E7%BD%AE-cli",
+                  "name": "💻 安装与配置 CLI",
+                  "level": 2,
+                  "type": "h2"
+                },
+                {
+                  "id": "%E5%85%A8%E5%B1%80%E5%AE%89%E8%A3%85-cli",
+                  "name": "全局安装 CLI",
+                  "level": 3,
+                  "type": "h3"
+                },
+                {
+                  "id": "%E9%AA%8C%E8%AF%81%E5%AE%89%E8%A3%85",
+                  "name": "验证安装",
+                  "level": 3,
+                  "type": "h3"
+                },
+                {
+                  "id": "%F0%9F%94%91-%E8%BA%AB%E4%BB%BD%E9%AA%8C%E8%AF%81%E4%B8%8E%E7%99%BB%E5%BD%95",
+                  "name": "🔑 身份验证与登录",
+                  "level": 2,
+                  "type": "h2"
+                },
+                {
+                  "id": "%E5%88%9B%E5%BB%BA---%3Cstrong%3Epersonal-access-token%3C/strong%3E",
+                  "name": "创建   <strong>Personal Access Token</strong>",
+                  "level": 3,
+                  "type": "h3"
+                },
+                {
+                  "id": "%E6%89%A7%E8%A1%8C%E7%99%BB%E5%BD%95",
+                  "name": "执行登录",
+                  "level": 3,
+                  "type": "h3"
+                },
+                {
+                  "id": "%F0%9F%8F%97%EF%B8%8F-%E5%88%9B%E5%BB%BA%E4%BD%A0%E7%9A%84%E7%AC%AC%E4%B8%80%E4%B8%AA-nexus--%E5%BA%94%E7%94%A8",
+                  "name": "🏗️ 创建你的第一个 Nexus  应用",
+                  "level": 2,
+                  "type": "h2"
+                },
+                {
+                  "id": "%E5%88%9D%E5%A7%8B%E5%8C%96%E9%A1%B9%E7%9B%AE",
+                  "name": "初始化项目",
+                  "level": 3,
+                  "type": "h3"
+                },
+                {
+                  "id": "%E6%9B%B4%E6%94%B9%E5%BA%94%E7%94%A8%E6%A0%87%E9%A2%98",
+                  "name": "更改应用标题",
+                  "level": 2,
+                  "type": "h2"
+                },
+                {
+                  "id": "%F0%9F%9A%80-%E9%83%A8%E7%BD%B2%E4%B8%8E%E5%AE%89%E8%A3%85",
+                  "name": "🚀 部署与安装",
+                  "level": 2,
+                  "type": "h2"
+                },
+                {
+                  "id": "%E6%9E%84%E5%BB%BA%E4%BB%A3%E7%A0%81",
+                  "name": "构建代码",
+                  "level": 3,
+                  "type": "h3"
+                },
+                {
+                  "id": "%E9%83%A8%E7%BD%B2%E4%BB%A3%E7%A0%81",
+                  "name": "部署代码",
+                  "level": 3,
+                  "type": "h3"
+                },
+                {
+                  "id": "%E5%88%86%E5%8F%91%E5%BA%94%E7%94%A8",
+                  "name": "分发应用",
+                  "level": 3,
+                  "type": "h3"
+                },
+                {
+                  "id": "%E5%AE%89%E8%A3%85%E5%BA%94%E7%94%A8",
+                  "name": "安装应用",
+                  "level": 3,
+                  "type": "h3"
+                },
+                {
+                  "id": "%E9%AA%8C%E8%AF%81%E6%95%88%E6%9E%9C",
+                  "name": "验证效果",
+                  "level": 3,
+                  "type": "h3"
+                },
+                {
+                  "id": "%E5%BA%94%E7%94%A8%E6%9B%B4%E6%96%B0",
+                  "name": "应用更新",
+                  "level": 3,
+                  "type": "h3"
+                }
+              ],
+              "contentPath": "docs/zh-cn/user-manual/getting-started/guide.html",
+              "originPath": "docs/zh-cn/user-manual/getting-started/guide.md"
+            }
+          ],
+          "order": 65535
+        }
+      ],
+      "order": 65536
+    }
+  ],
+  "docs": [
+    {
+      "id": "guide",
+      "path": "getting-started/guide",
+      "channelPath": "user-manual",
+      "title": "开始使用Nexus",
+      "order": 65536,
+      "toc": "content",
+      "headings": [
+        {
+          "id": "%F0%9F%9B%A0%EF%B8%8F-%E5%87%86%E5%A4%87%E5%B7%A5%E4%BD%9C",
+          "name": "🛠️ 准备工作",
+          "level": 2,
+          "type": "h2"
+        },
+        {
+          "id": "%F0%9F%92%BB-%E5%AE%89%E8%A3%85%E4%B8%8E%E9%85%8D%E7%BD%AE-cli",
+          "name": "💻 安装与配置 CLI",
+          "level": 2,
+          "type": "h2"
+        },
+        {
+          "id": "%E5%85%A8%E5%B1%80%E5%AE%89%E8%A3%85-cli",
+          "name": "全局安装 CLI",
+          "level": 3,
+          "type": "h3"
+        },
+        {
+          "id": "%E9%AA%8C%E8%AF%81%E5%AE%89%E8%A3%85",
+          "name": "验证安装",
+          "level": 3,
+          "type": "h3"
+        },
+        {
+          "id": "%F0%9F%94%91-%E8%BA%AB%E4%BB%BD%E9%AA%8C%E8%AF%81%E4%B8%8E%E7%99%BB%E5%BD%95",
+          "name": "🔑 身份验证与登录",
+          "level": 2,
+          "type": "h2"
+        },
+        {
+          "id": "%E5%88%9B%E5%BB%BA---%3Cstrong%3Epersonal-access-token%3C/strong%3E",
+          "name": "创建   <strong>Personal Access Token</strong>",
+          "level": 3,
+          "type": "h3"
+        },
+        {
+          "id": "%E6%89%A7%E8%A1%8C%E7%99%BB%E5%BD%95",
+          "name": "执行登录",
+          "level": 3,
+          "type": "h3"
+        },
+        {
+          "id": "%F0%9F%8F%97%EF%B8%8F-%E5%88%9B%E5%BB%BA%E4%BD%A0%E7%9A%84%E7%AC%AC%E4%B8%80%E4%B8%AA-nexus--%E5%BA%94%E7%94%A8",
+          "name": "🏗️ 创建你的第一个 Nexus  应用",
+          "level": 2,
+          "type": "h2"
+        },
+        {
+          "id": "%E5%88%9D%E5%A7%8B%E5%8C%96%E9%A1%B9%E7%9B%AE",
+          "name": "初始化项目",
+          "level": 3,
+          "type": "h3"
+        },
+        {
+          "id": "%E6%9B%B4%E6%94%B9%E5%BA%94%E7%94%A8%E6%A0%87%E9%A2%98",
+          "name": "更改应用标题",
+          "level": 2,
+          "type": "h2"
+        },
+        {
+          "id": "%F0%9F%9A%80-%E9%83%A8%E7%BD%B2%E4%B8%8E%E5%AE%89%E8%A3%85",
+          "name": "🚀 部署与安装",
+          "level": 2,
+          "type": "h2"
+        },
+        {
+          "id": "%E6%9E%84%E5%BB%BA%E4%BB%A3%E7%A0%81",
+          "name": "构建代码",
+          "level": 3,
+          "type": "h3"
+        },
+        {
+          "id": "%E9%83%A8%E7%BD%B2%E4%BB%A3%E7%A0%81",
+          "name": "部署代码",
+          "level": 3,
+          "type": "h3"
+        },
+        {
+          "id": "%E5%88%86%E5%8F%91%E5%BA%94%E7%94%A8",
+          "name": "分发应用",
+          "level": 3,
+          "type": "h3"
+        },
+        {
+          "id": "%E5%AE%89%E8%A3%85%E5%BA%94%E7%94%A8",
+          "name": "安装应用",
+          "level": 3,
+          "type": "h3"
+        },
+        {
+          "id": "%E9%AA%8C%E8%AF%81%E6%95%88%E6%9E%9C",
+          "name": "验证效果",
+          "level": 3,
+          "type": "h3"
+        },
+        {
+          "id": "%E5%BA%94%E7%94%A8%E6%9B%B4%E6%96%B0",
+          "name": "应用更新",
+          "level": 3,
+          "type": "h3"
+        }
+      ],
+      "contentPath": "docs/zh-cn/user-manual/getting-started/guide.html",
+      "originPath": "docs/zh-cn/user-manual/getting-started/guide.md"
+    },
+    {
+      "id": "index",
+      "path": "getting-started",
+      "channelPath": "user-manual",
+      "title": "快速入门",
+      "order": 65535,
+      "toc": "content",
+      "headings": [
+        {
+          "id": "%E6%A6%82%E8%A7%88",
+          "name": "概览",
+          "level": 4,
+          "type": "h4"
+        },
+        {
+          "id": "%E7%89%B9%E6%80%A7",
+          "name": "特性",
+          "level": 4,
+          "type": "h4"
+        }
+      ],
+      "contentPath": "docs/zh-cn/user-manual/getting-started/index.html",
+      "originPath": "docs/zh-cn/user-manual/getting-started/index.md"
+    },
+    {
+      "id": "overview",
+      "path": "overview",
+      "channelPath": "user-manual",
+      "title": "概览",
+      "order": 32768,
+      "toc": "content",
+      "headings": [],
+      "contentPath": "docs/zh-cn/user-manual/overview.html",
+      "originPath": "docs/zh-cn/user-manual/overview.md"
+    }
+  ]
+}

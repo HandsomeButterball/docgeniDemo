@@ -1,0 +1,104 @@
+{
+  "navs": [
+    {
+      "id": "user-manual",
+      "path": "user-manual",
+      "channelPath": "user-manual",
+      "title": "User Manual",
+      "items": [
+        {
+          "id": "overview",
+          "path": "overview",
+          "channelPath": "user-manual",
+          "title": "Overview",
+          "order": 32768,
+          "toc": "content",
+          "headings": [],
+          "contentPath": "docs/en-us/user-manual/overview.html",
+          "originPath": "docs/en-us/user-manual/overview.md"
+        },
+        {
+          "id": "user-manual/getting-started",
+          "path": "user-manual/getting-started",
+          "channelPath": "user-manual",
+          "title": "Getting Started",
+          "items": [
+            {
+              "id": "index",
+              "path": "getting-started",
+              "channelPath": "user-manual",
+              "title": "Getting Started",
+              "order": 65535,
+              "toc": "content",
+              "headings": [
+                {
+                  "id": "overview",
+                  "name": "Overview",
+                  "level": 4,
+                  "type": "h4"
+                }
+              ],
+              "contentPath": "docs/en-us/user-manual/getting-started/index.html",
+              "originPath": "docs/en-us/user-manual/getting-started/index.md"
+            },
+            {
+              "id": "guide",
+              "path": "getting-started/guide",
+              "channelPath": "user-manual",
+              "title": "Use Nexus",
+              "order": 65536,
+              "toc": "content",
+              "headings": [],
+              "contentPath": "docs/en-us/user-manual/getting-started/guide.html",
+              "originPath": "docs/en-us/user-manual/getting-started/guide.md"
+            }
+          ],
+          "order": 65535
+        }
+      ],
+      "order": 65536
+    }
+  ],
+  "docs": [
+    {
+      "id": "guide",
+      "path": "getting-started/guide",
+      "channelPath": "user-manual",
+      "title": "Use Nexus",
+      "order": 65536,
+      "toc": "content",
+      "headings": [],
+      "contentPath": "docs/en-us/user-manual/getting-started/guide.html",
+      "originPath": "docs/en-us/user-manual/getting-started/guide.md"
+    },
+    {
+      "id": "index",
+      "path": "getting-started",
+      "channelPath": "user-manual",
+      "title": "Getting Started",
+      "order": 65535,
+      "toc": "content",
+      "headings": [
+        {
+          "id": "overview",
+          "name": "Overview",
+          "level": 4,
+          "type": "h4"
+        }
+      ],
+      "contentPath": "docs/en-us/user-manual/getting-started/index.html",
+      "originPath": "docs/en-us/user-manual/getting-started/index.md"
+    },
+    {
+      "id": "overview",
+      "path": "overview",
+      "channelPath": "user-manual",
+      "title": "Overview",
+      "order": 32768,
+      "toc": "content",
+      "headings": [],
+      "contentPath": "docs/en-us/user-manual/overview.html",
+      "originPath": "docs/en-us/user-manual/overview.md"
+    }
+  ]
+}
