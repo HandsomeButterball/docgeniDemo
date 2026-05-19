@@ -166,9 +166,189 @@
         }
       ],
       "order": 65536
+    },
+    {
+      "id": "reference",
+      "path": "reference",
+      "channelPath": "reference",
+      "title": "参考(reference)",
+      "items": [
+        {
+          "id": "reference/cli",
+          "path": "reference/cli",
+          "channelPath": "reference",
+          "title": "CLI(cli)",
+          "items": [
+            {
+              "id": "index",
+              "path": "cli",
+              "channelPath": "reference",
+              "title": "CLI(cli)",
+              "order": 65536,
+              "toc": "content",
+              "headings": [
+                {
+                  "id": "cli-%E6%A6%82%E8%A7%88",
+                  "name": "CLI 概览",
+                  "level": 2,
+                  "type": "h2"
+                }
+              ],
+              "contentPath": "docs/zh-cn/reference/cli/index.html",
+              "originPath": "docs/zh-cn/reference/cli/index.md"
+            },
+            {
+              "id": "reference/cli/build",
+              "path": "reference/cli/build",
+              "channelPath": "reference",
+              "title": "build(build)",
+              "items": [
+                {
+                  "id": "list",
+                  "path": "cli/build/list",
+                  "channelPath": "reference",
+                  "title": "list(list)",
+                  "order": 65536,
+                  "toc": "content",
+                  "headings": [
+                    {
+                      "id": "list",
+                      "name": "list",
+                      "level": 2,
+                      "type": "h2"
+                    }
+                  ],
+                  "contentPath": "docs/zh-cn/reference/cli/build/list.html",
+                  "originPath": "docs/zh-cn/reference/cli/build/list.md"
+                },
+                {
+                  "id": "index",
+                  "path": "cli/build",
+                  "channelPath": "reference",
+                  "title": "build(build)",
+                  "order": 131072,
+                  "toc": "content",
+                  "headings": [
+                    {
+                      "id": "build",
+                      "name": "build",
+                      "level": 2,
+                      "type": "h2"
+                    }
+                  ],
+                  "contentPath": "docs/zh-cn/reference/cli/build/index.html",
+                  "originPath": "docs/zh-cn/reference/cli/build/index.md"
+                }
+              ],
+              "order": 131072
+            }
+          ],
+          "order": 65536
+        },
+        {
+          "id": "reference/manifest",
+          "path": "reference/manifest",
+          "channelPath": "reference",
+          "title": "Mainfest(mainfest)",
+          "items": [
+            {
+              "id": "index",
+              "path": "manifest",
+              "channelPath": "reference",
+              "title": "Mainfest(mainfest)",
+              "order": 65536,
+              "toc": "content",
+              "headings": [
+                {
+                  "id": "manifest",
+                  "name": "Manifest",
+                  "level": 2,
+                  "type": "h2"
+                }
+              ],
+              "contentPath": "docs/zh-cn/reference/manifest/index.html",
+              "originPath": "docs/zh-cn/reference/manifest/index.md"
+            }
+          ],
+          "order": 65536
+        }
+      ],
+      "order": 131072
     }
   ],
   "docs": [
+    {
+      "id": "index",
+      "path": "cli/build",
+      "channelPath": "reference",
+      "title": "build(build)",
+      "order": 131072,
+      "toc": "content",
+      "headings": [
+        {
+          "id": "build",
+          "name": "build",
+          "level": 2,
+          "type": "h2"
+        }
+      ],
+      "contentPath": "docs/zh-cn/reference/cli/build/index.html",
+      "originPath": "docs/zh-cn/reference/cli/build/index.md"
+    },
+    {
+      "id": "list",
+      "path": "cli/build/list",
+      "channelPath": "reference",
+      "title": "list(list)",
+      "order": 65536,
+      "toc": "content",
+      "headings": [
+        {
+          "id": "list",
+          "name": "list",
+          "level": 2,
+          "type": "h2"
+        }
+      ],
+      "contentPath": "docs/zh-cn/reference/cli/build/list.html",
+      "originPath": "docs/zh-cn/reference/cli/build/list.md"
+    },
+    {
+      "id": "index",
+      "path": "cli",
+      "channelPath": "reference",
+      "title": "CLI(cli)",
+      "order": 65536,
+      "toc": "content",
+      "headings": [
+        {
+          "id": "cli-%E6%A6%82%E8%A7%88",
+          "name": "CLI 概览",
+          "level": 2,
+          "type": "h2"
+        }
+      ],
+      "contentPath": "docs/zh-cn/reference/cli/index.html",
+      "originPath": "docs/zh-cn/reference/cli/index.md"
+    },
+    {
+      "id": "index",
+      "path": "manifest",
+      "channelPath": "reference",
+      "title": "Mainfest(mainfest)",
+      "order": 65536,
+      "toc": "content",
+      "headings": [
+        {
+          "id": "manifest",
+          "name": "Manifest",
+          "level": 2,
+          "type": "h2"
+        }
+      ],
+      "contentPath": "docs/zh-cn/reference/manifest/index.html",
+      "originPath": "docs/zh-cn/reference/manifest/index.md"
+    },
     {
       "id": "guide",
       "path": "getting-started/guide",

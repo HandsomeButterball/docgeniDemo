@@ -4,6 +4,7 @@
   "scripts": {
     "ng": "ng",
     "build:docs": "docgeni build",
+    "prebuild:docs": "node scripts/wiki-sync.mjs",
     "sync:template": "cd ../../docgeni && yarn build:template && PACK=$(npm pack ./dist/template | tail -1) && mkdir -p ../docs/docgeniDemo/vendor && mv \"$PACK\" ../docs/docgeniDemo/vendor/docgeni-template.tgz && echo \"Synced vendor/docgeni-template.tgz from $PACK\"",
     "start": "ng serve",
     "build": "ng build",
@@ -11,6 +12,7 @@
     "wiki:sync": "node scripts/wiki-sync.mjs",
     "wiki:sync:clean": "node scripts/wiki-sync.mjs --clean",
     "build:docs:with-wiki": "npm run wiki:sync && npm run build:docs",
+    "prestart:docs": "node scripts/wiki-sync.mjs",
     "start:docs": "docgeni serve --port 4600",
     "serve:docs:ssr": "npm run build:docs && node dist/docgeni-site/server/server.mjs",
     "test": "ng test",

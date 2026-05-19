@@ -1,23 +1,14 @@
 #!/usr/bin/env node
 /**
- * Wiki → Docgeni docs 同步（打平树形 JSON，按 parent 链还原目录）
+ * Wiki 打平 JSON → Docgeni Markdown（与 vitePressDemo 同源树逻辑）
  *
- * 用法:
- *   node scripts/wiki-sync.mjs
- *   node scripts/wiki-sync.mjs --source ./scripts/wiki-mock-data.json --out ./docs
- *   node scripts/wiki-sync.mjs --clean
+ * - 语言根 path 为 zh-cn / en-us；输出 docs/zh-cn/...、docs/en-us/...
+ * - 不依赖 API hidden：type 1/2 + 有无正文推断文件夹；文件夹写 …/index.md（front matter 带 hidden）
+ * - 分组与同名文档合并（如 CLI 文件夹 + intro）→ reference/cli/index.md，无 intro 子路径
+ * - 顶栏频道：user-manual、reference（Docgeni 原生 Channel，非 VitePress 下拉）
  *
- * 环境变量:
- *   WIKI_SYNC_SOURCE  默认 scripts/wiki-mock-data.json（相对项目根）
- *   WIKI_SYNC_OUT     默认 docs（写入 docs/zh-cn/...、docs/en-us/...）
- *
- * 约定:
- *   - 数据中需存在 path 为 zh-cn / en-us 的根节点（通常 hidden 文件夹），用于判定语言与输出子目录。
- *   - 自语言根以下的各层 path 片段拼接为相对路径（含文件名段），生成 <locale>/<segment>/.../<leaf>.md。
- *   - 不读取 slug、title；front matter 中 title 取自 name。
- *   - front matter 的 path 仅为当前页在 Docgeni 中的「末段路由名」（与 Wiki 节点 path 一致），勿写从根拼起的全路径，否则会与目录路由重复拼接。
- *   - 若某页在 Wiki 下有可见子页面：正文写入「…/末段/index.md」，子页在「…/末段/子path.md」，避免与同名目录冲突导致侧栏层级错乱。
- *   - Wiki 中 hidden 的文件夹（且有可见子文档）：生成「…/文件夹 path/index.md」，title 用 Wiki 的 name、path 用文件夹片段（与 ngx-gantt 的 docs/zh-cn/guides/index.md 一致）；正文留空，使 Docgeni 不把该入口写入侧栏（navs-builder 对 isEntry 且 output 为空的 index 会 continue），顶部频道标题仍来自该文件。
+ *   node scripts/wiki-sync.mjs [--clean]
+ * 环境变量: WIKI_SYNC_SOURCE、WIKI_SYNC_OUT
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -28,7 +19,6 @@ const ROOT = path.resolve(__dirname, '..');
 
 const LOCALE_PATHS = new Set(['zh-cn', 'en-us']);
 
-/** 单段 path：不允许含路径分隔符、控制字符或 `..`（支持中文等 Wiki 短名） */
 function assertSafeSegment(seg, pageId) {
   const s = String(seg).trim();
   if (!s || s === '.' || s === '..') {
@@ -53,20 +43,19 @@ function parseArgs(argv) {
     } else if (a === '--clean') {
       clean = true;
     } else if (a === '--help' || a === '-h') {
-      console.log(`Wiki sync → Docgeni markdown（按语言目录树）
+      console.log(`Wiki sync → Docgeni markdown
 
-  --source <file>   Wiki 导出 JSON（默认 scripts/wiki-mock-data.json）
-  --out <dir>       输出根目录（默认 docs），页面写入 <dir>/zh-cn/... 与 <dir>/en-us/...
-  --clean           删除 <dir>/zh-cn、<dir>/en-us 下全部 .md 后再写入（勿与手写文档混放）
+  --source <file>   Wiki JSON（默认 scripts/wiki-mock-data.json）
+  --out <dir>       默认 docs；写入 <dir>/zh-cn/... 与 <dir>/en-us/...
+  --clean           删除 zh-cn、en-us 下全部 .md 后再写入
 
-环境变量 WIKI_SYNC_SOURCE、WIKI_SYNC_OUT 与上面等价。`);
+环境变量 WIKI_SYNC_SOURCE、WIKI_SYNC_OUT`);
       process.exit(0);
     }
   }
   return { source, outDir, clean };
 }
 
-/** 自 outDir 起的 POSIX 相对路径，防目录穿越 */
 function assertSafeDocRel(relPosix) {
   const normalized = path.normalize(relPosix).replace(/^(\.\.(\/|\\|$))+/, '').replace(/\\/g, '/');
   if (normalized.startsWith('..') || path.isAbsolute(normalized)) {
@@ -78,7 +67,12 @@ function assertSafeDocRel(relPosix) {
   return normalized;
 }
 
-/** YAML 标量用双引号转义 */
+function wikiOutputDocRel(localeKey, routeUnderLocale, hasVisibleChildren) {
+  return hasVisibleChildren
+    ? assertSafeDocRel(path.posix.join(localeKey, routeUnderLocale, 'index.md'))
+    : assertSafeDocRel(path.posix.join(localeKey, `${routeUnderLocale}.md`));
+}
+
 function yamlDoubleQuoted(s) {
   if (s == null) {
     return '""';
@@ -87,8 +81,7 @@ function yamlDoubleQuoted(s) {
   return `"${escaped}"`;
 }
 
-/** @param {{ name?: string, description?: string, order?: number, path?: string, hidden?: boolean }} page */
-/** @param {string} pathMetaLeaf Docgeni 路由末段，如 overview / getting-started / guide（非全路径） */
+/** @param {{ name?: string, description?: string, order?: number, isFolder?: boolean }} page */
 function buildFrontMatter(page, pathMetaLeaf) {
   const lines = ['---'];
   const title = typeof page.name === 'string' && page.name.trim() ? page.name.trim() : page.path || 'Untitled';
@@ -102,8 +95,8 @@ function buildFrontMatter(page, pathMetaLeaf) {
   if (pathMetaLeaf) {
     lines.push(`path: ${yamlDoubleQuoted(pathMetaLeaf)}`);
   }
-  if (page.hidden === true) {
-    lines.push(`hidden: true`);
+  if (page.isFolder === true) {
+    lines.push('hidden: true');
   }
   lines.push('---');
   return lines.join('\n') + '\n';
@@ -129,11 +122,6 @@ function rmMarkdownUnder(dir) {
   }
 }
 
-/**
- * @param {Record<string, any>} page
- * @param {Map<string, any>} byId
- * @returns {any[]}
- */
 function chainRootToLeaf(page, byId) {
   const up = [];
   let cur = page;
@@ -147,9 +135,6 @@ function chainRootToLeaf(page, byId) {
   return up.reverse();
 }
 
-/**
- * @returns {{ localeKey: string, segments: string[] } | null}
- */
 function resolveLocaleAndSegments(chain) {
   let localeIdx = -1;
   for (let i = 0; i < chain.length; i++) {
@@ -169,6 +154,177 @@ function resolveLocaleAndSegments(chain) {
   return { localeKey, segments };
 }
 
+function slugFromWikiName(name) {
+  if (name == null || !String(name).trim()) {
+    return 'page';
+  }
+  const paren = String(name).match(/\(([^)]+)\)/);
+  if (paren?.[1]) {
+    return paren[1]
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, '-')
+      .replace(/[^a-z0-9-]/g, '');
+  }
+  return String(name)
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, '-')
+    .replace(/[^a-z0-9\u4e00-\u9fff-]/g, '');
+}
+
+function normalizeWikiPage(raw) {
+  if (!raw || typeof raw !== 'object') {
+    return null;
+  }
+  const id = raw.id ?? raw._id;
+  if (id == null) {
+    return null;
+  }
+  const order =
+    typeof raw.order === 'number' && !Number.isNaN(raw.order)
+      ? raw.order
+      : typeof raw.position === 'number' && !Number.isNaN(raw.position)
+        ? raw.position
+        : undefined;
+  let pathKey = typeof raw.path === 'string' && raw.path.trim() ? raw.path.trim() : '';
+  if (!pathKey) {
+    pathKey = slugFromWikiName(raw.name);
+  }
+  const type = raw.type ?? raw.page_type ?? raw.pageType;
+  return {
+    ...raw,
+    id: String(id),
+    path: pathKey,
+    ...(type !== undefined && type !== null ? { type } : {}),
+    ...(order !== undefined ? { order } : {}),
+    parent_id: raw.parent_id ?? null,
+    parent_ids: Array.isArray(raw.parent_ids) ? raw.parent_ids : [],
+  };
+}
+
+function wikiPageBody(page) {
+  const v =
+    page?.bodyMarkdown ?? page?.body ?? page?.content ?? page?.markdown ?? page?.body_markdown ?? '';
+  return typeof v === 'string' ? v.trim() : '';
+}
+
+function isLocaleRootPage(page) {
+  const pathKey = String(page?.path ?? '').trim();
+  if (!LOCALE_PATHS.has(pathKey)) {
+    return false;
+  }
+  return page.parent_id == null || page.parent_id === '';
+}
+
+function wikiTypeIsFolder(type) {
+  return type === 2 || type === '2' || type === 'folder';
+}
+
+function wikiTypeIsDocument(type) {
+  return type === 1 || type === '1' || type === 'page' || type === 'document';
+}
+
+function enrichWikiPages(pages) {
+  const childCount = new Map();
+  for (const p of pages) {
+    if (p.parent_id != null && String(p.parent_id)) {
+      const pid = String(p.parent_id);
+      childCount.set(pid, (childCount.get(pid) || 0) + 1);
+    }
+  }
+  for (const p of pages) {
+    const hasKids = (childCount.get(String(p.id)) || 0) > 0;
+    const body = wikiPageBody(p);
+    const localeRoot = isLocaleRootPage(p);
+    const type = p.type;
+    let isFolder = false;
+    if (localeRoot) {
+      isFolder = true;
+    } else if (wikiTypeIsFolder(type)) {
+      isFolder = true;
+    } else if (wikiTypeIsDocument(type) && body) {
+      isFolder = false;
+    } else if (hasKids && !body) {
+      isFolder = true;
+    } else if (p.hidden === true) {
+      isFolder = true;
+    }
+    p.isFolder = isFolder;
+  }
+  return pages;
+}
+
+function normalizeWikiPages(rawPages) {
+  const out = [];
+  for (const p of rawPages) {
+    const n = normalizeWikiPage(p);
+    if (n) {
+      out.push(n);
+    }
+  }
+  return enrichWikiPages(out);
+}
+
+function isWikiFolder(page) {
+  return page?.isFolder === true;
+}
+
+function isWikiDocument(page) {
+  return Boolean(page && !isWikiFolder(page));
+}
+
+function normalizeWikiDisplayName(name) {
+  return String(name ?? '')
+    .trim()
+    .toLowerCase();
+}
+
+function wikiNamesEqual(a, b) {
+  return normalizeWikiDisplayName(a?.name ?? a) === normalizeWikiDisplayName(b?.name ?? b);
+}
+
+function getTreeChildNodes(pages, parentId, parentIdsWithVisibleChildren) {
+  return pages
+    .filter((p) => p && String(p.parent_id) === String(parentId))
+    .filter((p) => isWikiDocument(p) || parentIdsWithVisibleChildren.has(String(p.id)))
+    .sort((a, b) => {
+      const oa = typeof a.order === 'number' && !Number.isNaN(a.order) ? a.order : Number.MAX_SAFE_INTEGER;
+      const ob = typeof b.order === 'number' && !Number.isNaN(b.order) ? b.order : Number.MAX_SAFE_INTEGER;
+      if (oa !== ob) {
+        return oa - ob;
+      }
+      return String(a.path || '').localeCompare(String(b.path || ''));
+    });
+}
+
+function findSameNamePageUnderFolder(folder, pages, parentIdsWithVisibleChildren) {
+  const nodes = getTreeChildNodes(pages, folder.id, parentIdsWithVisibleChildren);
+  for (const n of nodes) {
+    if (!parentIdsWithVisibleChildren.has(String(n.id)) && wikiNamesEqual(n, folder)) {
+      return n;
+    }
+  }
+  return null;
+}
+
+function buildFoldedPageIds(pages, parentIdsWithVisibleChildren) {
+  const folded = new Set();
+  for (const folder of pages) {
+    if (!folder || !isWikiFolder(folder)) {
+      continue;
+    }
+    if (!parentIdsWithVisibleChildren.has(String(folder.id))) {
+      continue;
+    }
+    const same = findSameNamePageUnderFolder(folder, pages, parentIdsWithVisibleChildren);
+    if (same) {
+      folded.add(String(same.id));
+    }
+  }
+  return folded;
+}
+
 function main() {
   const { source, outDir, clean } = parseArgs(process.argv);
 
@@ -180,21 +336,24 @@ function main() {
   const raw = fs.readFileSync(source, 'utf8');
   /** @type {{ pages?: unknown[], fetchedAt?: string }} */
   const data = JSON.parse(raw);
-  const pages = Array.isArray(data.pages) ? data.pages : [];
+  const pages = normalizeWikiPages(Array.isArray(data.pages) ? data.pages : []);
 
-  /** @type {Map<string, any>} */
   const byId = new Map();
   for (const p of pages) {
-    if (p && typeof p === 'object' && p.id != null) {
-      byId.set(String(p.id), p);
-    }
+    byId.set(String(p.id), p);
   }
 
-  /** 某节点是否存在可见子页面（有子则需用 index.md 承载父页，避免与同名目录冲突） */
   const parentIdsWithVisibleChildren = new Set();
   for (const p of pages) {
-    if (p && typeof p === 'object' && p.hidden !== true && p.parent_id != null) {
-      parentIdsWithVisibleChildren.add(String(p.parent_id));
+    if (p && typeof p === 'object' && isWikiDocument(p) && p.parent_id != null) {
+      let cur = String(p.parent_id);
+      const seen = new Set();
+      while (cur && !seen.has(cur)) {
+        seen.add(cur);
+        parentIdsWithVisibleChildren.add(cur);
+        const parent = byId.get(cur);
+        cur = parent?.parent_id != null ? String(parent.parent_id) : '';
+      }
     }
   }
 
@@ -205,8 +364,11 @@ function main() {
     console.log(`已清理 ${path.relative(ROOT, outDir)} 下 zh-cn、en-us 中的 .md`);
   }
 
+  const foldedPageIds = buildFoldedPageIds(pages, parentIdsWithVisibleChildren);
+
   let written = 0;
-  let skippedHidden = 0;
+  let skippedFolder = 0;
+  let skippedFolded = 0;
   let skippedNoPath = 0;
   let skippedNoLocale = 0;
   const usedRoutes = new Set();
@@ -215,8 +377,29 @@ function main() {
     if (!page || typeof page !== 'object') {
       continue;
     }
-    if (page.hidden === true) {
-      skippedHidden++;
+    if (isWikiFolder(page)) {
+      skippedFolder++;
+      continue;
+    }
+    if (foldedPageIds.has(String(page.id))) {
+      const chainFold = chainRootToLeaf(page, byId);
+      const resolvedFold = resolveLocaleAndSegments(chainFold);
+      if (resolvedFold) {
+        const routeFold = resolvedFold.segments
+          .map((s) => assertSafeSegment(s, page.id))
+          .join('/');
+        const staleRel = wikiOutputDocRel(
+          resolvedFold.localeKey,
+          routeFold,
+          parentIdsWithVisibleChildren.has(String(page.id)),
+        );
+        const stalePath = path.join(outDir, ...staleRel.split('/'));
+        if (fs.existsSync(stalePath)) {
+          fs.unlinkSync(stalePath);
+          console.log(`删除已合并到分组 index 的旧页 ${path.relative(ROOT, stalePath)}`);
+        }
+      }
+      skippedFolded++;
       continue;
     }
     if (typeof page.path !== 'string' || !page.path.trim()) {
@@ -245,20 +428,14 @@ function main() {
     const routeUnderLocale = safeSegments.join('/');
     const pathMetaLeaf = safeSegments[safeSegments.length - 1];
     const hasVisibleChildren = parentIdsWithVisibleChildren.has(String(page.id));
-    const docRel = hasVisibleChildren
-      ? assertSafeDocRel(path.posix.join(localeKey, routeUnderLocale, 'index.md'))
-      : assertSafeDocRel(path.posix.join(localeKey, `${routeUnderLocale}.md`));
+    const docRel = wikiOutputDocRel(localeKey, routeUnderLocale, hasVisibleChildren);
     if (usedRoutes.has(docRel)) {
       console.warn('路由重复，后写覆盖:', docRel, 'id=', page.id);
     }
     usedRoutes.add(docRel);
 
-    const body =
-      typeof page.bodyMarkdown === 'string'
-        ? page.bodyMarkdown
-        : typeof page.body === 'string'
-          ? page.body
-          : '_（无正文）_\n';
+    const bodyRaw = wikiPageBody(page);
+    const body = bodyRaw || (localeKey === 'zh-cn' ? '_（无正文）_\n' : '_（No content）_\n');
 
     const absPath = path.join(outDir, ...docRel.split('/'));
     fs.mkdirSync(path.dirname(absPath), { recursive: true });
@@ -270,11 +447,10 @@ function main() {
     console.log(`写入 ${path.relative(ROOT, absPath)}`);
   }
 
-  /** hidden 文件夹：写 index.md 用中文 name 作为 Docgeni 目录/顶层菜单标题 */
   let folderIndexWritten = 0;
   const emittedCategoryIndex = new Set();
   for (const folder of pages) {
-    if (!folder || typeof folder !== 'object' || folder.hidden !== true) {
+    if (!folder || typeof folder !== 'object' || !isWikiFolder(folder)) {
       continue;
     }
     if (typeof folder.path !== 'string' || !folder.path.trim()) {
@@ -286,19 +462,23 @@ function main() {
     if (!parentIdsWithVisibleChildren.has(String(folder.id))) {
       continue;
     }
-    let seg;
-    try {
-      seg = assertSafeSegment(folder.path, folder.id);
-    } catch {
-      continue;
-    }
+
     const chain = chainRootToLeaf(folder, byId);
     const resolved = resolveLocaleAndSegments(chain);
     if (!resolved) {
       continue;
     }
-    const { localeKey } = resolved;
-    const docRel = assertSafeDocRel(path.posix.join(localeKey, seg, 'index.md'));
+
+    const { localeKey, segments } = resolved;
+    let safeSegments;
+    try {
+      safeSegments = segments.map((s) => assertSafeSegment(s, folder.id));
+    } catch {
+      continue;
+    }
+
+    const routeUnderLocale = safeSegments.join('/');
+    const docRel = wikiOutputDocRel(localeKey, routeUnderLocale, true);
     if (usedRoutes.has(docRel) || emittedCategoryIndex.has(docRel)) {
       continue;
     }
@@ -307,22 +487,49 @@ function main() {
 
     const absPath = path.join(outDir, ...docRel.split('/'));
     fs.mkdirSync(path.dirname(absPath), { recursive: true });
-    const fm = buildFrontMatter(
-      {
-        name: folder.name,
-        description: folder.description,
-        order: typeof folder.order === 'number' && !Number.isNaN(folder.order) ? folder.order : undefined,
-      },
-      seg,
-    );
-    /** 勿写正文/HTML 注释：有正文则 compiled output 非空，入口会出现在侧栏，与顶部频道标题重复（见 ngx-gantt guides/index.md）。 */
-    fs.writeFileSync(absPath, fm, 'utf8');
+    const pathMetaLeaf = safeSegments[safeSegments.length - 1];
+    const sameNamePage = findSameNamePageUnderFolder(folder, pages, parentIdsWithVisibleChildren);
+
+    /** 语言下第一层（user-manual、reference）为 Docgeni 顶栏频道：空 index、勿 hidden，否则频道不进 navs */
+    const isTopLevelChannel = safeSegments.length === 1;
+    const fmSource = sameNamePage
+      ? {
+          name: sameNamePage.name,
+          description: sameNamePage.description,
+          order:
+            typeof sameNamePage.order === 'number' && !Number.isNaN(sameNamePage.order)
+              ? sameNamePage.order
+              : undefined,
+          isFolder: false,
+        }
+      : {
+          name: folder.name,
+          description: folder.description,
+          order:
+            typeof folder.order === 'number' && !Number.isNaN(folder.order)
+              ? folder.order
+              : undefined,
+          isFolder: !isTopLevelChannel,
+        };
+
+    const fm = buildFrontMatter(fmSource, pathMetaLeaf);
+    let indexBody = '';
+    if (sameNamePage) {
+      const merged = wikiPageBody(sameNamePage) || (localeKey === 'zh-cn' ? '_（无正文）_\n' : '_（No content）_\n');
+      const metaComment = `<!-- wikiSync: id=${sameNamePage.id} locale=${localeKey} route=${routeUnderLocale} (merged index) -->\n`;
+      indexBody = `\n${metaComment}${merged.endsWith('\n') ? merged : `${merged}\n`}`;
+    }
+    fs.writeFileSync(absPath, `${fm}${indexBody}`, 'utf8');
     folderIndexWritten++;
-    console.log(`写入分类索引 ${path.relative(ROOT, absPath)}`);
+    console.log(
+      sameNamePage
+        ? `写入分组页（合并同名文档） ${path.relative(ROOT, absPath)}`
+        : `写入分类索引 ${path.relative(ROOT, absPath)}`,
+    );
   }
 
   console.log(
-    `\n完成: 写入 ${written} 个页面, 分类索引 ${folderIndexWritten}; 跳过 hidden=${skippedHidden}, 无 path=${skippedNoPath}, 无语言根=${skippedNoLocale}。数据源: ${path.relative(ROOT, source)}`,
+    `\n完成: 写入 ${written} 个页面, 分类/分组索引 ${folderIndexWritten}; 跳过 folder=${skippedFolder}, folded=${skippedFolded}, 无 path=${skippedNoPath}, 无语言根=${skippedNoLocale}。数据源: ${path.relative(ROOT, source)}`,
   );
   if (data.fetchedAt) {
     console.log(`模拟抓取时间 fetchedAt: ${data.fetchedAt}`);
